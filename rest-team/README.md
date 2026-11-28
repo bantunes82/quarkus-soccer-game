@@ -4,72 +4,89 @@ This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
 This API allows CRUD operations on a soccer team.
 
-## Before running the application
+## Prerequisites
 
-Before start running the application we need to start the containers
-that this application depends on, for that you need to have docker and
-docker-compose installed in your local computer. The same compose file
-works on Linux and macOS (Docker Desktop or Colima, Intel or Apple
-Silicon). This is the command that you have to run:
+- JDK 11 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
+- Docker and docker-compose. The same compose file works on Linux and macOS (Docker Desktop or Colima, Intel or Apple Silicon).
+- Docker `buildx` plugin for Approach 5 on Apple Silicon (the native image is built for linux/amd64, which the legacy Docker builder cannot do on an arm64 host). With Homebrew: `brew install docker-buildx`, then add `"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]` to `~/.docker/config.json`.
+- GraalVM 20.3 only if you want to build the native executable without a container (Approach 3).
+
+The commands below assume you are in the `rest-team` directory, unless a `-pl rest-team` is shown.
+
+## Running the application
+
+| Approach | Application runs as | Dependencies (Postgres, Keycloak) | Needs |
+|---|---|---|---|
+| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 11, Docker |
+| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 11, Docker |
+| 3 | Native executable on the host | `docker-compose` (manual) | GraalVM 20.3 (or Docker), Docker |
+| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 11, Docker |
+| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 11, Docker |
+| 5 | Native container (`Dockerfile.native`) | `docker-compose` profile | Docker (build runs in a container) |
+| 6 | Integration tests (Testcontainers) | started by the tests | JDK 11, Docker |
+
+### Starting the dependencies (Approaches 1, 2 and 3)
+
+When the application runs on the host, start the containers it depends on:
 
 ```shell script
-/quarkus-soccer-game/infrastructure$ docker-compose -f docker-compose-linux.yaml up
+docker-compose -f ../infrastructure/docker-compose.yaml up
 ```
 
-This command it will start the containers below:
+This command will start the containers below:
 -  Postgres
 -  Keycloak (only published for amd64, so on Apple Silicon it runs emulated and takes a bit longer to become healthy)
--  Prometheus (scrapes the application running on the host through `host.docker.internal:8081`)
+-  Prometheus (scrapes the application through `host.docker.internal:8081`)
 -  Grafana
 
-## Running the application in dev mode
+### Approach 1 - Dev mode
 
-You can run your application in dev mode that enables live coding using:
+Start the dependencies as described above and run:
 
 ```shell script
-mvn compile quarkus:dev
+mvn clean compile quarkus:dev
 ```
 
-## Packaging and running the application
+Dev mode enables live coding. Be aware that the `dev` profile has `quarkus.flyway.clean-at-start=true`, so
+every start destroys and reseeds the configured database.
 
-The application can be packaged using:
+### Approach 2 - JVM jar
+
+Start the dependencies as described above and run:
 
 ```shell script
 mvn package
+java -jar target/rest-team-1.0-runner.jar
 ```
 
-It produces the `rest-team-1.0-runner.jar` file in the
-`/target` directory. Be aware that it is not an `--uber-jar` as the
-dependencies are copied into the `target/lib` directory. If you want to
-build an _uber-jar_, set the Quarkus package type:
+This produces the `rest-team-1.0-runner.jar` file in the `target` directory. Be aware that it is not an
+`--uber-jar` as the dependencies are copied into the `target/lib` directory. If you want to build an _uber-jar_,
+set the Quarkus package type:
 
 ```shell script
 mvn package -Dquarkus.package.type=uber-jar
+java -jar target/rest-team-1.0-runner.jar
 ```
 
-The application is now runnable using `java -jar
-target/rest-team-1.0-runner.jar`.
+### Approach 3 - Native executable
 
-## Creating a native executable
-
-You can create a native executable using (requires GraalVM 20.3 for Java 11):
+Start the dependencies as described above. You can create a native executable using (requires GraalVM 20.3
+for Java 11):
 
 ```shell script
 mvn package -Pnative
 ```
 
-Or, if you don't have GraalVM installed, you can run the native
-executable build in a container using:
+Or, if you don't have GraalVM installed, you can run the native executable build in a container:
 
 ```shell script
 mvn package -Pnative -Dquarkus.native.container-build=true
 ```
 
-You can then execute your native executable with:
-`./target/rest-team-1.0-runner`
+You can then execute your native executable with `./target/rest-team-1.0-runner`.
 
-The container build always produces a Linux (x86-64) executable, so on
-macOS it must be executed inside a container, for example:
+The container build always produces a Linux (x86-64) executable, so on macOS it must be executed inside a
+container, for example:
 
 ```shell script
 docker create --name rest-team-native --platform linux/amd64 --network host registry.access.redhat.com/ubi8/ubi-minimal /tmp/app
@@ -77,15 +94,83 @@ docker cp target/rest-team-1.0-runner rest-team-native:/tmp/app
 docker start -a rest-team-native
 ```
 
+### Running the application as a container with Docker Compose (Approaches 4, 4.1 and 5)
+
+With these approaches the application itself runs inside the compose network, so there is nothing to start
+by hand. The compose file has one profile per Dockerfile in `src/main/docker`. Build the artifact first, then
+start the profile (`--build` builds the image from the matching Dockerfile).
+
+All the profiles publish the application on port `8081`, so **run only one profile at a time**. Stop it with
+`down` (use the same `--profile`) before starting another one.
+
+Inside the containers the application is configured through environment variables set in the compose file
+(datasource URL pointing to `database`, OIDC server pointing to `keycloak`, and the token issuer set to
+`http://localhost:8080/auth/realms/team-realm`, which is the issuer of tokens requested from the host). Tokens
+must therefore be requested from `http://localhost:8080`, as described in the Swagger section below.
+
+#### Approach 4 - JVM container
+
+```shell script
+mvn package
+docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-jvm up --build
+```
+
+This command will start the containers below:
+-  rest-team (built from `Dockerfile.jvm`)
+-  Postgres
+-  Keycloak
+-  Prometheus
+-  Grafana
+
+#### Approach 4.1 - Fast-jar container
+
+The Quarkus 1.11 default package type is the legacy jar, so ask for the fast-jar layout explicitly:
+
+```shell script
+mvn package -Dquarkus.package.type=fast-jar
+docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-fast-jar up --build
+```
+
+It starts the same containers as Approach 4, with the application built from `Dockerfile.fast-jar`.
+
+#### Approach 5 - Native container
+
+```shell script
+mvn package -Pnative -Dquarkus.native.container-build=true
+docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-native up --build
+```
+
+It starts the same containers as Approach 4, with the application built from `Dockerfile.native`. The native
+build needs a lot of memory for the Docker daemon (at least 6 GB is recommended) and takes several minutes.
+The executable is Linux amd64 only, so the service is pinned to `platform: linux/amd64` and runs emulated on
+Apple Silicon.
+
+To stop any of the profiles above and remove its containers:
+
+```shell script
+docker-compose -f ../infrastructure/docker-compose.yaml --profile <profile> down
+```
+
+### Approach 6 - Testcontainers
+
+With this approach you need only Docker. The integration tests start their own Postgres and Keycloak
+containers (see the Testing section).
+
+```shell script
+mvn -pl rest-team clean verify
+```
+
 If you want to learn more about building native executables, please
 consult https://quarkus.io/guides/maven-tooling.html.
+
+---
 
 ## Overall Comments
 
 **Final Solution**
 
 Once executing the final solution and accessing the swagger
-[page](http://localhost:8081/rest-team/swagger-ui/), you can see the
+[page](http://localhost:8081/rest-team/q/swagger-ui/), you can see the
 concern in respecting Restful endpoints (as well as the Http Status
 codes).
 
@@ -136,7 +221,9 @@ The Grafana DashBoard should looks like this:
 This is the url to access the [Keycloak console](http://localhost:8080/auth/) configuration.
 The username and password is "admin"
 
-**Testing**
+---
+
+## Testing
 
 The test strategy adopted was based on the test pyramid where in the base
 we have more Unit and towards the top, we have the integrations and
@@ -147,6 +234,18 @@ Tests: as they were pretty complex and to speed up the integration tests executi
 the test containers are created before the execution of the test methods in the Integration Test Class and they are
 destroyed after the execution of them and the test methods are executed in specified order.
 
+Run the unit tests only (no Docker needed):
+
+```shell script
+mvn -pl rest-team clean test
+```
+
+Run the unit and the integration tests (needs a running Docker daemon for the Postgres and Keycloak Testcontainers):
+
+```shell script
+mvn -pl rest-team clean verify
+```
+
 The coverage is pretty good and you can take a look at the Jacoco plugin
 reports available in the IDE/command line.
 
@@ -155,11 +254,11 @@ reports available in the IDE/command line.
 
 ---
 
-**Static Analyzing (SonarQube)**
+## Static Analyzing (SonarQube)
 
 Running Sonar as Docker container (the image is multi-arch, so it also runs natively on Apple Silicon)
 ```shell script
-/quarkus-soccer-game/infrastructure$ docker-compose -f sonarqube-docker-compose.yaml up
+docker-compose -f ../infrastructure/sonarqube-docker-compose.yaml up
 ```
 This is the url to access the [SonarQube](http://localhost:9000/projects?sort=-analysis_date).
 
@@ -174,9 +273,3 @@ Technical Debt, etc. The results will be similar to this one:
 
 ![SonarQube](https://i.ibb.co/mzz8SrJ/sonar.png
 "Sonar Execution")
-
----
-
-
-
-

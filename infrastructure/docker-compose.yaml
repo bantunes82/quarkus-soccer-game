@@ -1,0 +1,125 @@
+name: quarkus-soccer-game
+
+# Settings shared by the rest-team-* services (the application running as a container).
+# Inside the compose network the application reaches the other containers by service name.
+# Tokens are issued to clients that call Keycloak on localhost:8080, so their issuer is
+# http://localhost:8080/...; discovery is disabled because it would hand back that same
+# unreachable localhost URL as the JWKS location.
+x-rest-team-environment: &rest-team-environment
+  QUARKUS_HTTP_PORT: "8080"
+  QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://database:5432/teams_database
+  QUARKUS_OIDC_AUTH_SERVER_URL: http://keycloak:8080/auth/realms/team-realm
+  QUARKUS_OIDC_DISCOVERY_ENABLED: "false"
+  QUARKUS_OIDC_JWKS_PATH: /protocol/openid-connect/certs
+  QUARKUS_OIDC_TOKEN_ISSUER: http://localhost:8080/auth/realms/team-realm
+
+x-rest-team-depends-on: &rest-team-depends-on
+  database:
+    condition: service_healthy
+  keycloak:
+    condition: service_healthy
+
+services:
+  database:
+    image: postgres:13.2
+    container_name: soccer-database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - ./db-init/initialize-databases.sql:/docker-entrypoint-initdb.d/init.sql
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:12.0.4
+    # This Keycloak version is only published for amd64; Apple Silicon runs it through emulation.
+    platform: linux/amd64
+    container_name: keycloak
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8080/auth || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    environment:
+      - DB_VENDOR=h2
+      - KEYCLOAK_USER=admin
+      - KEYCLOAK_PASSWORD=admin
+    command: -c standalone.xml -b 0.0.0.0 -Djboss.http.port=8080 -Dkeycloak.profile.feature.upload_scripts=enabled -Dkeycloak.migration.action=import -Dkeycloak.migration.provider=dir -Dkeycloak.migration.dir=/tmp/keycloak/realms -Dkeycloak.migration.strategy=OVERWRITE_EXISTING
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realms/team-realm.json:/tmp/keycloak/realms/team-realm.json:ro
+
+  # The three rest-team-* services publish the same host port (8081), so run only one profile at a time.
+  # Build the artifact first (see rest-team/README.md), then: docker-compose --profile <name> up --build
+  rest-team-jvm:
+    build:
+      context: ../rest-team
+      dockerfile: src/main/docker/Dockerfile.jvm
+    image: quarkus/rest-team-jvm
+    container_name: rest-team
+    environment: *rest-team-environment
+    depends_on: *rest-team-depends-on
+    ports:
+      - "8081:8080"
+    profiles:
+      - rest-team-jvm
+
+  rest-team-fast-jar:
+    build:
+      context: ../rest-team
+      dockerfile: src/main/docker/Dockerfile.fast-jar
+    image: quarkus/rest-team-fast-jar
+    container_name: rest-team
+    environment: *rest-team-environment
+    depends_on: *rest-team-depends-on
+    ports:
+      - "8081:8080"
+    profiles:
+      - rest-team-fast-jar
+
+  rest-team-native:
+    build:
+      context: ../rest-team
+      dockerfile: src/main/docker/Dockerfile.native
+      platforms:
+        - linux/amd64
+    image: quarkus/rest-team-native
+    # The native executable is built for linux/amd64 only (runs emulated on Apple Silicon).
+    platform: linux/amd64
+    container_name: rest-team
+    environment: *rest-team-environment
+    depends_on: *rest-team-depends-on
+    ports:
+      - "8081:8080"
+    profiles:
+      - rest-team-native
+
+  prometheus:
+    image: prom/prometheus:v3.14.0
+    container_name: prometheus
+    # rest-team runs on the host (quarkus:dev or java -jar); host-gateway makes it reachable on Linux and macOS.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/configuration/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    restart: unless-stopped
+
+  grafana:
+    build: grafana
+    container_name: grafana
+    user: "root"
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/dashboards:/etc/grafana/dashboards
+    depends_on:
+      - prometheus
