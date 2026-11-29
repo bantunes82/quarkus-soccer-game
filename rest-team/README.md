@@ -6,7 +6,7 @@ This API allows CRUD operations on a soccer team.
 
 ## Prerequisites
 
-- JDK 17 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
+- JDK 25 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
 - Docker and docker-compose. The same compose file works on Linux and macOS (Docker Desktop or Colima, Intel or Apple Silicon).
 - Mandrel/GraalVM 25 (the version of the default builder image) only if you want to build the native executable without a container (Approach 3).
 
@@ -16,13 +16,13 @@ The commands below assume you are in the `rest-team` directory, unless a `-pl re
 
 | Approach | Application runs as | Dependencies (Postgres, Keycloak) | Needs |
 |---|---|---|---|
-| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 17, Docker |
-| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 17, Docker |
+| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 25, Docker |
+| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 25, Docker |
 | 3 | Native executable on the host | `docker-compose` (manual) | Mandrel/GraalVM 25 (or Docker), Docker |
-| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 17, Docker |
-| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 17, Docker |
+| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 25, Docker |
+| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 25, Docker |
 | 5 | Native container (`Dockerfile.native`) | `docker-compose` profile | Docker (build runs in a container) |
-| 6 | Integration tests (Testcontainers) | started by the tests | JDK 17, Docker |
+| 6 | Integration tests (Testcontainers) | started by the tests | JDK 25, Docker |
 
 ### Starting the dependencies (Approaches 1, 2 and 3)
 

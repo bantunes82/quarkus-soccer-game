@@ -2,10 +2,10 @@
 
 ## Toolchain and layout
 
-- Use SDKMAN: `.sdkmanrc` pins `java=17.0.20-librca` and `maven=3.9.16`. Agent shells are non-interactive, so `sdkman_auto_env` does not fire; prefix every Maven command with `source "$HOME/.sdkman/bin/sdkman-init.sh" && sdk env && ` from the repository root (where `.sdkmanrc` lives). If a version is missing, run `sdk env install`.
-- JDK 17 is required (`maven.compiler.release` is 17). The SDKMAN default (`current`) may differ, so do not skip `sdk env`. Lombok is pinned to 1.18.48 and JaCoCo to 0.8.16 because the older versions cannot process Java 17 classes. `pojo-tester` was replaced by OpenPojo (`PojoAssertions` test helper) because it fails on JDK 12+; surefire opens `java.time` to it via `argLine`.
+- Use SDKMAN: `.sdkmanrc` pins `java=25.0.2-open` and `maven=3.9.16`. Agent shells are non-interactive, so `sdkman_auto_env` does not fire; prefix every Maven command with `source "$HOME/.sdkman/bin/sdkman-init.sh" && sdk env && ` from the repository root (where `.sdkmanrc` lives). If a version is missing, run `sdk env install`.
+- JDK 25 is required (`maven.compiler.release` is 25). The SDKMAN default (`current`) may differ, so do not skip `sdk env`. Lombok is pinned to 1.18.48 and JaCoCo to 0.8.16 because the older versions cannot process Java 17+ classes. `pojo-tester` was replaced by OpenPojo (`PojoAssertions` test helper) because it fails on JDK 12+; surefire opens `java.time` to it via `argLine`.
 - There is no Maven wrapper. The root POM is only an aggregator/parent; the sole runnable module is `rest-team`.
-- Run module commands from the repository root with `-pl rest-team`. If you work from `rest-team/`, run `sdk env` from the root first (that directory has no `.sdkmanrc`). After `sdk env`, a `cd` outside the repository makes SDKMAN restore its default Java; use the absolute JDK 17 path (`$HOME/.sdkman/candidates/java/17.0.20-librca/bin/java`) when running jars from elsewhere.
+- Run module commands from the repository root with `-pl rest-team`. If you work from `rest-team/`, run `sdk env` from the root first (that directory has no `.sdkmanrc`). After `sdk env`, a `cd` outside the repository makes SDKMAN restore its default Java; use the absolute JDK 25 path (`$HOME/.sdkman/candidates/java/25.0.2-open/bin/java`) when running jars from elsewhere.
 
 ## Commands
 
@@ -14,6 +14,7 @@ All commands below assume the SDKMAN prefix above has been applied in the same s
 - Unit suite: `mvn -pl rest-team clean test`. The default Surefire execution excludes tests tagged `integration`.
 - One unit class: `mvn -pl rest-team clean -Dtest=TeamServiceTest test`.
 - PostgreSQL is 16 (compose and Testcontainers): Hibernate ORM 6 requires ≥ 14. The `team` role owns `teams_database` (`infrastructure/db-init`) because PostgreSQL 15+ no longer lets other roles create objects in `public`; an existing compose volume from PostgreSQL 13 is incompatible, run `docker-compose down -v` once.
+- `Dockerfile.jvm`/`Dockerfile.fast-jar` use `ubi9/openjdk-25-runtime` (user `185`, `run-java.sh`, `JAVA_APP_JAR`); `ubi9-minimal` has no Java 25 package. Lombok prints a harmless `sun.misc.Unsafe` warning at compile time on JDK 24+.
 - Metrics are Micrometer (`quarkus-micrometer-registry-prometheus`), served as Prometheus text at `/rest-team/q/metrics` (no JSON, no `/metrics/application`). `@Counted`/`@Timed` meters on `TeamResource` appear only after the first call of each method. The Grafana dashboard queries these Micrometer names (`countX_total`, `timeX_seconds_sum/_count`, `jvm_*`, `process_*`, `system_*`).
 - Surefire is 3.6.1: 2.22.x finds no tests on JUnit 5.10+ and reports a green `Tests run: 0`.
 - Full JVM verification: `mvn -pl rest-team clean verify`. This also runs the `integration`-tagged tests and requires a working Docker daemon for PostgreSQL and Keycloak Testcontainers; the external Compose stack is not the test fixture.
