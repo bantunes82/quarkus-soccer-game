@@ -1,11 +1,10 @@
 package quarkus.soccer.game.team.domainobject;
 
 import org.junit.jupiter.api.Test;
-import pl.pojo.tester.api.assertion.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static pl.pojo.tester.api.assertion.Assertions.assertPojoMethodsFor;
+import static quarkus.soccer.game.team.PojoAssertions.assertGettersWellImplemented;
 
 class CountryDOTest {
 
@@ -15,9 +14,7 @@ class CountryDOTest {
     void boilerplate() {
         final Class<?> countryDO = CountryDO.class;
 
-        assertPojoMethodsFor(countryDO)
-                .testing(Method.CONSTRUCTOR, Method.GETTER)
-                .areWellImplemented();
+        assertGettersWellImplemented(countryDO);
 
     }
 

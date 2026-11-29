@@ -1,9 +1,9 @@
 package quarkus.soccer.game.team.resource;
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.extern.jbosslog.JBossLog;
-import org.eclipse.microprofile.metrics.MetricUnits;
-import org.eclipse.microprofile.metrics.annotation.Counted;
-import org.eclipse.microprofile.metrics.annotation.Timed;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -24,29 +24,28 @@ import quarkus.soccer.game.team.service.TeamService;
 import quarkus.soccer.game.team.util.CountryCode;
 import quarkus.soccer.game.team.util.Range;
 
-import javax.annotation.security.RolesAllowed;
-import javax.inject.Inject;
-import javax.validation.Valid;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.PATCH;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriBuilder;
-import javax.ws.rs.core.UriInfo;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriBuilder;
+import jakarta.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.List;
 
-import static javax.ws.rs.core.HttpHeaders.LOCATION;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.ws.rs.core.HttpHeaders.LOCATION;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Tag(name = "soccer team", description = "Anybody interested in soccer team")
 @JBossLog
@@ -68,8 +67,8 @@ public class TeamResource {
             @APIResponse(responseCode = "200", content = @Content(mediaType = APPLICATION_JSON, schema = @Schema(implementation = TeamDTO.class, required = true)), description = "When there is at least one soccer team available"),
             @APIResponse(responseCode = "404", content = @Content(mediaType = APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class, required = true, example = "{\"timestamp\": 1604906081.774793,\"errors\": {\"error; \": \"Could not find any team\"}}")), description = "When there is no soccer team available")
     })
-    @Counted(name = "countFindRandomTeam", description = "Counts how many times the findRandomTeam method has been invoked", displayName = "Count Find Random Team")
-    @Timed(name = "timeFindRandomTeam", description = "Times how long it takes to invoke the findRandomTeam method", unit = MetricUnits.MILLISECONDS, displayName = "Time Find Random Team")
+    @Counted(value = "countFindRandomTeam", description = "Counts how many times the findRandomTeam method has been invoked")
+    @Timed(value = "timeFindRandomTeam", description = "Times how long it takes to invoke the findRandomTeam method")
     @GET
     @Path("/random")
     public Response findRandomTeam() throws EntityNotFoundException {
@@ -82,8 +81,8 @@ public class TeamResource {
     @APIResponses(value = {
             @APIResponse(responseCode = "200", content = @Content(mediaType = APPLICATION_JSON, schema = @Schema(implementation = TeamDTO[].class, required = true)), description = "Returns a list of soccer teams for the specified name")
     })
-    @Counted(name = "countFindTeamByName", description = "Counts how many times the findTeamByName method has been invoked", displayName = "Count Find Team by Name")
-    @Timed(name = "timeFindTeamByName", description = "Times how long it takes to invoke the findTeamByName method", unit = MetricUnits.MILLISECONDS, displayName = "Time Find Team by Name")
+    @Counted(value = "countFindTeamByName", description = "Counts how many times the findTeamByName method has been invoked")
+    @Timed(value = "timeFindTeamByName", description = "Times how long it takes to invoke the findTeamByName method")
     @GET
     @Path("/name/{name}")
     public Response findTeamByName(@Parameter(description = "soccer team name", required = true) @PathParam("name") String name) {
@@ -97,8 +96,8 @@ public class TeamResource {
             @APIResponse(responseCode = "200", content = @Content(mediaType = APPLICATION_JSON, schema = @Schema(implementation = TeamDTO[].class, required = true)), description = "Returns a list the soccer teams for the specified Country Code"),
             @APIResponse(responseCode = "400", content = @Content(mediaType = APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class, required = true, example = "{\"timestamp\": 1604906081.774793,\"errors\": {\"countryCode; \": \"Country code must have 2 chars, be a existent code and Uppercase\"}}")), description = "When the countryCode is invalid")
     })
-    @Counted(name = "countFindTeamByCountryCode", description = "Counts how many times the findTeamByCountryCode method has been invoked", displayName = "Count Find Team by Country Code")
-    @Timed(name = "timeFindTeamByCountryCode", description = "Times how long it takes to invoke the findTeamByCountryCode method", unit = MetricUnits.MILLISECONDS, displayName = "Time Find Team by Country Code")
+    @Counted(value = "countFindTeamByCountryCode", description = "Counts how many times the findTeamByCountryCode method has been invoked")
+    @Timed(value = "timeFindTeamByCountryCode", description = "Times how long it takes to invoke the findTeamByCountryCode method")
     @GET
     @Path("/country/{countryCode}")
     public Response findTeamByCountryCode(@Parameter(description = "country code", required = true) @PathParam("countryCode") @CountryCode String countryCode,
@@ -118,8 +117,8 @@ public class TeamResource {
             @APIResponse(responseCode = "403", description = "The Authorization header value is not allowed")
     })
     @SecurityRequirement(name = "accessToken")
-    @Counted(name = "countCreateTeam", description = "Counts how many times the createTeam method has been invoked", displayName = "Count Create Team")
-    @Timed(name = "timeCreateTeam", description = "Times how long it takes to invoke the createTeam method", unit = MetricUnits.MILLISECONDS, displayName = "Time Create Team")
+    @Counted(value = "countCreateTeam", description = "Counts how many times the createTeam method has been invoked")
+    @Timed(value = "timeCreateTeam", description = "Times how long it takes to invoke the createTeam method")
     @RolesAllowed("team") //NOSONAR
     @POST
     @Consumes(APPLICATION_JSON)
@@ -145,8 +144,8 @@ public class TeamResource {
             @APIResponse(responseCode = "403", description = "The Authorization header value is not allowed")
     })
     @SecurityRequirement(name = "accessToken")
-    @Counted(name = "countUpdateTeam", description = "Counts how many times the updateTeam method has been invoked", displayName = "Count Update Team")
-    @Timed(name = "timeUpdateTeam", description = "Times how long it takes to invoke the updateTeam method", unit = MetricUnits.MILLISECONDS, displayName = "Time Update Team")
+    @Counted(value = "countUpdateTeam", description = "Counts how many times the updateTeam method has been invoked")
+    @Timed(value = "timeUpdateTeam", description = "Times how long it takes to invoke the updateTeam method")
     @RolesAllowed("team") //NOSONAR
     @PUT
     @Consumes(APPLICATION_JSON)
@@ -168,8 +167,8 @@ public class TeamResource {
             @APIResponse(responseCode = "403", description = "The Authorization header value is not allowed")
     })
     @SecurityRequirement(name = "accessToken")
-    @Counted(name = "countUpdateTeamLevel", description = "Counts how many times the updateTeamLevel method has been invoked", displayName = "Count Update Team Level")
-    @Timed(name = "timeUpdateTeamLevel", description = "Times how long it takes to invoke the updateTeamLevel method", unit = MetricUnits.MILLISECONDS, displayName = "Time Update Team Level")
+    @Counted(value = "countUpdateTeamLevel", description = "Counts how many times the updateTeamLevel method has been invoked")
+    @Timed(value = "timeUpdateTeamLevel", description = "Times how long it takes to invoke the updateTeamLevel method")
     @RolesAllowed("team") //NOSONAR
     @PATCH
     @Path("/{id}/level/{value}")
@@ -188,8 +187,8 @@ public class TeamResource {
             @APIResponse(responseCode = "403", description = "The Authorization header value is not allowed")
     })
     @SecurityRequirement(name = "accessToken")
-    @Counted(name = "countDeleteTeam", description = "Counts how many times the deleteTeam method has been invoked", displayName = "Count Delete Team")
-    @Timed(name = "timeDeleteTeam", description = "Times how long it takes to invoke the deleteTeam method", unit = MetricUnits.MILLISECONDS, displayName = "Time Delete Team")
+    @Counted(value = "countDeleteTeam", description = "Counts how many times the deleteTeam method has been invoked")
+    @Timed(value = "timeDeleteTeam", description = "Times how long it takes to invoke the deleteTeam method")
     @RolesAllowed("team") //NOSONAR
     @DELETE
     @Path("{id}")

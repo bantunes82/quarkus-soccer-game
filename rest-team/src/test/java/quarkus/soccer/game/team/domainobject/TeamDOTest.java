@@ -2,11 +2,10 @@ package quarkus.soccer.game.team.domainobject;
 
 
 import org.junit.jupiter.api.Test;
-import pl.pojo.tester.api.assertion.Method;
 import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static pl.pojo.tester.api.assertion.Assertions.assertPojoMethodsFor;
+import static quarkus.soccer.game.team.PojoAssertions.assertSettersWellImplemented;
 
 class TeamDOTest {
 
@@ -38,9 +37,7 @@ class TeamDOTest {
     void boilerplate() {
         final Class<?> teamDO = TeamDO.class;
 
-        assertPojoMethodsFor(teamDO)
-                .testing(Method.CONSTRUCTOR, Method.SETTER)
-                .areWellImplemented();
+        assertSettersWellImplemented(teamDO);
     }
 
     @Test

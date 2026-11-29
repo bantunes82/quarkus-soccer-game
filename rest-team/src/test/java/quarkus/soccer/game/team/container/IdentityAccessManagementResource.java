@@ -1,12 +1,12 @@
 package quarkus.soccer.game.team.container;
 
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
-import org.apache.commons.collections4.map.HashedMap;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.MountableFile;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 
 public class IdentityAccessManagementResource implements QuarkusTestResourceLifecycleManager {
@@ -26,7 +26,7 @@ public class IdentityAccessManagementResource implements QuarkusTestResourceLife
 
         String authServerUrl = String.format("http://%s:%d/auth/realms/team-realm", IDENTITY_ACCESS_MANAGEMENT.getHost(),IDENTITY_ACCESS_MANAGEMENT.getMappedPort(8082));
 
-        Map<String, String> properties = new HashedMap<>();
+        Map<String, String> properties = new HashMap<>();
         properties.put("quarkus.oidc.auth-server-url", authServerUrl);
         properties.put("quarkus.oidc.client-id", "team-client");
 

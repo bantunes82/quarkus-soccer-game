@@ -2,6 +2,6 @@ package quarkus.soccer.game.team.resource.mapper;
 
 import org.mapstruct.MapperConfig;
 
-@MapperConfig(componentModel = "cdi")
+@MapperConfig(componentModel = "jakarta")
 interface QuarkusMappingConfig {
 }

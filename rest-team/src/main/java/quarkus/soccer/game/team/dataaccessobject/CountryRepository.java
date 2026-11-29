@@ -3,7 +3,7 @@ package quarkus.soccer.game.team.dataaccessobject;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import quarkus.soccer.game.team.domainobject.CountryDO;
 
-import javax.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Optional;
 
 @ApplicationScoped

@@ -6,10 +6,9 @@ This API allows CRUD operations on a soccer team.
 
 ## Prerequisites
 
-- JDK 11 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
+- JDK 25 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
 - Docker and docker-compose. The same compose file works on Linux and macOS (Docker Desktop or Colima, Intel or Apple Silicon).
-- Docker `buildx` plugin for Approach 5 on Apple Silicon (the native image is built for linux/amd64, which the legacy Docker builder cannot do on an arm64 host). With Homebrew: `brew install docker-buildx`, then add `"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]` to `~/.docker/config.json`.
-- GraalVM 20.3 only if you want to build the native executable without a container (Approach 3).
+- Mandrel/GraalVM 25 (the version of the default builder image) only if you want to build the native executable without a container (Approach 3).
 
 The commands below assume you are in the `rest-team` directory, unless a `-pl rest-team` is shown.
 
@@ -17,13 +16,13 @@ The commands below assume you are in the `rest-team` directory, unless a `-pl re
 
 | Approach | Application runs as | Dependencies (Postgres, Keycloak) | Needs |
 |---|---|---|---|
-| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 11, Docker |
-| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 11, Docker |
-| 3 | Native executable on the host | `docker-compose` (manual) | GraalVM 20.3 (or Docker), Docker |
-| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 11, Docker |
-| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 11, Docker |
+| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 25, Docker |
+| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 25, Docker |
+| 3 | Native executable on the host | `docker-compose` (manual) | Mandrel/GraalVM 25 (or Docker), Docker |
+| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 25, Docker |
+| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 25, Docker |
 | 5 | Native container (`Dockerfile.native`) | `docker-compose` profile | Docker (build runs in a container) |
-| 6 | Integration tests (Testcontainers) | started by the tests | JDK 11, Docker |
+| 6 | Integration tests (Testcontainers) | started by the tests | JDK 25, Docker |
 
 ### Starting the dependencies (Approaches 1, 2 and 3)
 
@@ -44,10 +43,11 @@ This command will start the containers below:
 Start the dependencies as described above and run:
 
 ```shell script
-mvn clean compile quarkus:dev
+mvn clean compile quarkus:dev -Djacoco.skip=true
 ```
 
-Dev mode enables live coding. Be aware that the `dev` profile has `quarkus.flyway.clean-at-start=true`, so
+`-Djacoco.skip=true` is needed because dev mode runs `process-classes`, which would otherwise apply the JaCoCo
+offline instrumentation to the classes. Dev mode enables live coding. Be aware that the `dev` profile has `quarkus.flyway.clean-at-start=true`, so
 every start destroys and reseeds the configured database.
 
 ### Approach 2 - JVM jar
@@ -56,22 +56,24 @@ Start the dependencies as described above and run:
 
 ```shell script
 mvn package
-java -jar target/rest-team-1.0-runner.jar
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-This produces the `rest-team-1.0-runner.jar` file in the `target` directory. Be aware that it is not an
-`--uber-jar` as the dependencies are copied into the `target/lib` directory. If you want to build an _uber-jar_,
-set the Quarkus package type:
+The default package type is `fast-jar`: the `target/quarkus-app` directory holds the
+application and its dependencies. If you want the legacy layout (`target/rest-team-1.0-runner.jar` plus the
+`target/lib` directory), or an _uber-jar_, set the Quarkus package type:
 
 ```shell script
-mvn package -Dquarkus.package.type=uber-jar
+mvn package -Dquarkus.package.jar.type=legacy-jar
+java -jar target/rest-team-1.0-runner.jar
+
+mvn package -Dquarkus.package.jar.type=uber-jar
 java -jar target/rest-team-1.0-runner.jar
 ```
 
 ### Approach 3 - Native executable
 
-Start the dependencies as described above. You can create a native executable using (requires GraalVM 20.3
-for Java 11):
+Start the dependencies as described above. You can create a native executable using (requires Mandrel/GraalVM 25):
 
 ```shell script
 mvn package -Pnative
@@ -85,11 +87,11 @@ mvn package -Pnative -Dquarkus.native.container-build=true
 
 You can then execute your native executable with `./target/rest-team-1.0-runner`.
 
-The container build always produces a Linux (x86-64) executable, so on macOS it must be executed inside a
-container, for example:
+The container build always produces a Linux executable for the architecture of the Docker host (aarch64 on
+Apple Silicon, x86-64 otherwise), so on macOS it must be executed inside a container, for example:
 
 ```shell script
-docker create --name rest-team-native --platform linux/amd64 --network host registry.access.redhat.com/ubi8/ubi-minimal /tmp/app
+docker create --name rest-team-native --network host registry.access.redhat.com/ubi10/ubi-minimal /tmp/app
 docker cp target/rest-team-1.0-runner rest-team-native:/tmp/app
 docker start -a rest-team-native
 ```
@@ -110,8 +112,10 @@ must therefore be requested from `http://localhost:8080`, as described in the Sw
 
 #### Approach 4 - JVM container
 
+`Dockerfile.jvm` expects the legacy jar layout, so ask for it explicitly (the default is the fast-jar):
+
 ```shell script
-mvn package
+mvn package -Dquarkus.package.jar.type=legacy-jar
 docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-jvm up --build
 ```
 
@@ -124,10 +128,10 @@ This command will start the containers below:
 
 #### Approach 4.1 - Fast-jar container
 
-The Quarkus 1.11 default package type is the legacy jar, so ask for the fast-jar layout explicitly:
+The default package type is the fast-jar:
 
 ```shell script
-mvn package -Dquarkus.package.type=fast-jar
+mvn package
 docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-fast-jar up --build
 ```
 
@@ -142,8 +146,8 @@ docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-nati
 
 It starts the same containers as Approach 4, with the application built from `Dockerfile.native`. The native
 build needs a lot of memory for the Docker daemon (at least 6 GB is recommended) and takes several minutes.
-The executable is Linux amd64 only, so the service is pinned to `platform: linux/amd64` and runs emulated on
-Apple Silicon.
+The executable is built for the architecture of the Docker host, so the image is not pinned to a platform and
+runs natively on Apple Silicon as well.
 
 To stop any of the profiles above and remove its containers:
 
@@ -199,7 +203,8 @@ The Health UI page should looks like this:
 
 **Prometheus**
 
-This is the url to access the metrics from [prometheus](http://localhost:9090/graph).
+This is the url to access the metrics from [prometheus](http://localhost:9090/graph). The application exposes
+Micrometer metrics in the Prometheus format at `http://localhost:8081/rest-team/q/metrics`.
 
 **Grafana**
 

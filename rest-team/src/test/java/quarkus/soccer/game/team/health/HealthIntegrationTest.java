@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
-import static javax.ws.rs.core.Response.Status.OK;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.ws.rs.core.Response.Status.OK;
 import static org.hamcrest.CoreMatchers.containsString;
 
 @QuarkusTest
@@ -17,7 +17,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingLiveness() {
         given()
-                .get("/health/live")
+                .get("/q/health/live")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)
@@ -30,7 +30,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingReadiness() {
         given()
-                .get("/health/ready")
+                .get("/q/health/ready")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)
@@ -42,7 +42,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingHealth(){
         given()
-                .get("/health")
+                .get("/q/health")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)

@@ -21,7 +21,7 @@ x-rest-team-depends-on: &rest-team-depends-on
 
 services:
   database:
-    image: postgres:13.2
+    image: postgres:16.4
     container_name: soccer-database
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -87,11 +87,9 @@ services:
     build:
       context: ../rest-team
       dockerfile: src/main/docker/Dockerfile.native
-      platforms:
-        - linux/amd64
     image: quarkus/rest-team-native
-    # The native executable is built for linux/amd64 only (runs emulated on Apple Silicon).
-    platform: linux/amd64
+    # The container build produces an executable for the host architecture (Quarkus 2.x builder image is
+    # multi-arch), so the image must not be pinned to a platform.
     container_name: rest-team
     environment: *rest-team-environment
     depends_on: *rest-team-depends-on

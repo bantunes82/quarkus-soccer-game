@@ -13,7 +13,7 @@
 - Quarkus JDBC Postgresql
 - Quarkus Smallrye OpenApi
 - Quarkus Smallrye Health
-- Quarkus Smallrye Metrics
+- Quarkus Micrometer (Prometheus registry)
 - Quarkus OIDC
 - Lombok
 - MapStruct
