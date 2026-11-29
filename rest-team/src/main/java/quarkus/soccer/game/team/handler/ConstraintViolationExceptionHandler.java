@@ -3,12 +3,12 @@ package quarkus.soccer.game.team.handler;
 import lombok.extern.jbosslog.JBossLog;
 import quarkus.soccer.game.team.datatransferobject.ErrorDTO;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.validation.ConstraintViolation;
-import javax.validation.ConstraintViolationException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-import javax.ws.rs.ext.Provider;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 import java.util.Map;
 import java.util.stream.Collectors;
 

@@ -1,13 +1,13 @@
 package quarkus.soccer.game.team.container;
 
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Collections;
 import java.util.Map;
 
 public class DatabaseResource implements QuarkusTestResourceLifecycleManager {
-    private static final PostgreSQLContainer DATABASE = new PostgreSQLContainer<>("postgres:13.2")
+    private static final PostgreSQLContainer DATABASE = new PostgreSQLContainer("postgres:16.4")
             .withDatabaseName("teams_database")
             .withUsername("team")
             .withPassword("team")

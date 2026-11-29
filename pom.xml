@@ -25,25 +25,25 @@
     <packaging>pom</packaging>
     <name>Quarkus Soccer Game - R00T</name>
     <properties>
-        <surefire-plugin.version>2.22.2</surefire-plugin.version>
-        <quarkus-plugin.version>2.16.12.Final</quarkus-plugin.version>
+        <surefire-plugin.version>3.6.1</surefire-plugin.version>
+        <quarkus-plugin.version>3.40.1.2</quarkus-plugin.version>
         <sonar-plugin.version>3.8.0.2131</sonar-plugin.version>
         <jacoco-plugin.version>0.8.16</jacoco-plugin.version>
-        <compiler-plugin.version>3.8.1</compiler-plugin.version>
-        <quarkus.platform.version>2.16.12.Final</quarkus.platform.version>
-        <testcontainers.version>1.21.4</testcontainers.version>
+        <compiler-plugin.version>3.16.0</compiler-plugin.version>
+        <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
         <jna.version>5.13.0</jna.version>
         <maven.compiler.target>17</maven.compiler.target>
         <maven.compiler.source>17</maven.compiler.source>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <quarkus.platform.artifact-id>quarkus-universe-bom</quarkus.platform.artifact-id>
+        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.parameters>true</maven.compiler.parameters>
-        <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
+        <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <sonar.host.url>http://localhost:9000</sonar.host.url>
         <sonar.login>admin</sonar.login>
         <sonar.password>sonar</sonar.password>
-        <org.mapstruct.version>[1.4.1.Final]</org.mapstruct.version>
+        <org.mapstruct.version>[1.5.5.Final]</org.mapstruct.version>
         <lombok.version>[1.18.48]</lombok.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <jacoco.version>[0.8.16]</jacoco.version>

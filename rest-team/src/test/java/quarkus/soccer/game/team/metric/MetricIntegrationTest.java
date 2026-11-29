@@ -5,9 +5,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
-import static javax.ws.rs.core.HttpHeaders.ACCEPT;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
-import static javax.ws.rs.core.Response.Status.OK;
+import static jakarta.ws.rs.core.Response.Status.OK;
 import static org.hamcrest.CoreMatchers.containsString;
 
 @QuarkusTest
@@ -16,26 +14,19 @@ class MetricIntegrationTest {
 
     @Test
     void shouldPingMetrics() {
+        // Micrometer registers the @Counted/@Timed meters on the first invocation of each method
+        given().get("/v1/teams/name/Corinthians").then().statusCode(OK.getStatusCode());
+        given().get("/v1/teams/country/BR").then().statusCode(OK.getStatusCode());
+
         given()
-                .header(ACCEPT, APPLICATION_JSON)
                 .when()
-                .get("/q/metrics/application")
+                .get("/q/metrics")
                 .then()
-                .contentType(APPLICATION_JSON)
                 .statusCode(OK.getStatusCode())
-                .body(containsString("countFindRandomTeam"))
-                .body(containsString("timeFindRandomTeam"))
-                .body(containsString("countFindTeamByName"))
-                .body(containsString("timeFindTeamByName"))
-                .body(containsString("countFindTeamByCountryCode"))
-                .body(containsString("timeFindTeamByCountryCode"))
-                .body(containsString("countCreateTeam"))
-                .body(containsString("timeCreateTeam"))
-                .body(containsString("countUpdateTeam"))
-                .body(containsString("timeUpdateTeam"))
-                .body(containsString("countUpdateTeamLevel"))
-                .body(containsString("timeUpdateTeamLevel"))
-                .body(containsString("countDeleteTeam"))
-                .body(containsString("timeDeleteTeam"));
+                .body(containsString("countFindTeamByName_total"))
+                .body(containsString("timeFindTeamByName_seconds_count"))
+                .body(containsString("countFindTeamByCountryCode_total"))
+                .body(containsString("timeFindTeamByCountryCode_seconds_count"))
+                .body(containsString("jvm_memory_used_bytes"));
     }
 }

@@ -2,8 +2,8 @@ package quarkus.soccer.game.team.util;
 
 import lombok.extern.jbosslog.JBossLog;
 
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 
 @JBossLog
 public class DoubleRangeValidator implements ConstraintValidator<Range, Object> {

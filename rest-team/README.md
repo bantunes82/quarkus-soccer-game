@@ -8,7 +8,7 @@ This API allows CRUD operations on a soccer team.
 
 - JDK 17 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
 - Docker and docker-compose. The same compose file works on Linux and macOS (Docker Desktop or Colima, Intel or Apple Silicon).
-- Mandrel/GraalVM 22.3 (for Java 17) only if you want to build the native executable without a container (Approach 3).
+- Mandrel/GraalVM 25 (the version of the default builder image) only if you want to build the native executable without a container (Approach 3).
 
 The commands below assume you are in the `rest-team` directory, unless a `-pl rest-team` is shown.
 
@@ -18,7 +18,7 @@ The commands below assume you are in the `rest-team` directory, unless a `-pl re
 |---|---|---|---|
 | 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 17, Docker |
 | 2 | JVM jar on the host | `docker-compose` (manual) | JDK 17, Docker |
-| 3 | Native executable on the host | `docker-compose` (manual) | Mandrel/GraalVM 22.3 (or Docker), Docker |
+| 3 | Native executable on the host | `docker-compose` (manual) | Mandrel/GraalVM 25 (or Docker), Docker |
 | 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 17, Docker |
 | 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 17, Docker |
 | 5 | Native container (`Dockerfile.native`) | `docker-compose` profile | Docker (build runs in a container) |
@@ -43,10 +43,11 @@ This command will start the containers below:
 Start the dependencies as described above and run:
 
 ```shell script
-mvn clean compile quarkus:dev
+mvn clean compile quarkus:dev -Djacoco.skip=true
 ```
 
-Dev mode enables live coding. Be aware that the `dev` profile has `quarkus.flyway.clean-at-start=true`, so
+`-Djacoco.skip=true` is needed because dev mode runs `process-classes`, which would otherwise apply the JaCoCo
+offline instrumentation to the classes. Dev mode enables live coding. Be aware that the `dev` profile has `quarkus.flyway.clean-at-start=true`, so
 every start destroys and reseeds the configured database.
 
 ### Approach 2 - JVM jar
@@ -58,22 +59,21 @@ mvn package
 java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Since Quarkus 2.x the default package type is `fast-jar`: the `target/quarkus-app` directory holds the
+The default package type is `fast-jar`: the `target/quarkus-app` directory holds the
 application and its dependencies. If you want the legacy layout (`target/rest-team-1.0-runner.jar` plus the
 `target/lib` directory), or an _uber-jar_, set the Quarkus package type:
 
 ```shell script
-mvn package -Dquarkus.package.type=legacy-jar
+mvn package -Dquarkus.package.jar.type=legacy-jar
 java -jar target/rest-team-1.0-runner.jar
 
-mvn package -Dquarkus.package.type=uber-jar
+mvn package -Dquarkus.package.jar.type=uber-jar
 java -jar target/rest-team-1.0-runner.jar
 ```
 
 ### Approach 3 - Native executable
 
-Start the dependencies as described above. You can create a native executable using (requires Mandrel/GraalVM 22.3
-for Java 17):
+Start the dependencies as described above. You can create a native executable using (requires Mandrel/GraalVM 25):
 
 ```shell script
 mvn package -Pnative
@@ -91,7 +91,7 @@ The container build always produces a Linux executable for the architecture of t
 Apple Silicon, x86-64 otherwise), so on macOS it must be executed inside a container, for example:
 
 ```shell script
-docker create --name rest-team-native --network host registry.access.redhat.com/ubi8/ubi-minimal /tmp/app
+docker create --name rest-team-native --network host registry.access.redhat.com/ubi9/ubi-minimal /tmp/app
 docker cp target/rest-team-1.0-runner rest-team-native:/tmp/app
 docker start -a rest-team-native
 ```
@@ -112,10 +112,10 @@ must therefore be requested from `http://localhost:8080`, as described in the Sw
 
 #### Approach 4 - JVM container
 
-`Dockerfile.jvm` expects the legacy jar layout, so ask for it explicitly (the Quarkus 2.x default is the fast-jar):
+`Dockerfile.jvm` expects the legacy jar layout, so ask for it explicitly (the default is the fast-jar):
 
 ```shell script
-mvn package -Dquarkus.package.type=legacy-jar
+mvn package -Dquarkus.package.jar.type=legacy-jar
 docker-compose -f ../infrastructure/docker-compose.yaml --profile rest-team-jvm up --build
 ```
 
@@ -128,7 +128,7 @@ This command will start the containers below:
 
 #### Approach 4.1 - Fast-jar container
 
-The Quarkus 2.x default package type is the fast-jar:
+The default package type is the fast-jar:
 
 ```shell script
 mvn package
@@ -203,7 +203,8 @@ The Health UI page should looks like this:
 
 **Prometheus**
 
-This is the url to access the metrics from [prometheus](http://localhost:9090/graph).
+This is the url to access the metrics from [prometheus](http://localhost:9090/graph). The application exposes
+Micrometer metrics in the Prometheus format at `http://localhost:8081/rest-team/q/metrics`.
 
 **Grafana**
 

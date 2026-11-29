@@ -50,7 +50,7 @@
          "repeatIteration": null,
          "repeatRowId": null,
          "showTitle": true,
-         "title": "MicroProfile App Metrics",
+         "title": "Application Metrics",
          "titleSize": "h1",
          "type": "row"
       },
@@ -100,10 +100,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countCreateTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countCreateTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -191,10 +191,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countDeleteTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countDeleteTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -282,10 +282,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countFindRandomTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countFindRandomTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -373,10 +373,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countFindTeamByCountryCode_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countFindTeamByCountryCode_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -464,10 +464,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countFindTeamByName_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countFindTeamByName_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -555,10 +555,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countUpdateTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countUpdateTeam_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -646,10 +646,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_countUpdateTeamLevel_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (countUpdateTeamLevel_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -737,10 +737,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeCreateTeam_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeCreateTeam_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeCreateTeam_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -828,10 +828,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeDeleteTeam_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeDeleteTeam_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeDeleteTeam_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -919,10 +919,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeFindRandomTeam_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeFindRandomTeam_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeFindRandomTeam_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1010,10 +1010,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeFindTeamByCountryCode_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeFindTeamByCountryCode_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeFindTeamByCountryCode_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1101,10 +1101,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeFindTeamByName_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeFindTeamByName_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeFindTeamByName_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1192,10 +1192,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeUpdateTeam_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeUpdateTeam_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeUpdateTeam_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1283,10 +1283,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "application_quarkus_soccer_game_team_resource_TeamResource_timeUpdateTeamLevel_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (timeUpdateTeamLevel_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"}) / sum by (job,instance) (timeUpdateTeamLevel_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} q={{quantile}}/",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1411,10 +1411,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_cpu_processCpuTime_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "process_cpu_time_ns_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"} / 1e9",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1495,10 +1495,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_cpu_systemCpuLoad_percent{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "system_cpu_usage{env=\"$env\",job=\"$job\",instance=~\"$instance\"} * 100",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1561,10 +1561,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memory_committedNonHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_committed_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"nonheap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1572,188 +1572,6 @@
          "timeFrom": null,
          "timeShift": null,
          "title": "Committed Non Heap Memory",
-         "tooltip": {
-            "shared": true,
-            "sort": 0,
-            "value_type": "individual"
-         },
-         "type": "graph",
-         "xaxis": {
-            "buckets": null,
-            "mode": "time",
-            "name": null,
-            "show": true,
-            "values": [ ]
-         },
-         "yaxes": [
-            {
-               "decimals": 2,
-               "format": "bytes",
-               "label": null,
-               "logBase": 1,
-               "max": null,
-               "min": 0,
-               "show": true
-            },
-            {
-               "decimals": 2,
-               "format": "bytes",
-               "label": null,
-               "logBase": 1,
-               "max": null,
-               "min": 0,
-               "show": true
-            }
-         ]
-      },
-      {
-         "aliasColors": { },
-         "bars": false,
-         "dashLength": 10,
-         "dashes": false,
-         "datasource": "-- Mixed --",
-         "decimals": 2,
-         "description": "Displays the amount of free physical memory in bytes.",
-         "fill": 1,
-         "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 18,
-            "y": 26
-         },
-         "id": 21,
-         "legend": {
-            "alignAsTable": true,
-            "avg": false,
-            "current": true,
-            "max": false,
-            "min": false,
-            "rightSide": false,
-            "show": true,
-            "sideWidth": null,
-            "total": false,
-            "values": true
-         },
-         "lines": true,
-         "linewidth": 1,
-         "links": [ ],
-         "minSpan": 6,
-         "nullPointMode": "null",
-         "percentage": false,
-         "pointradius": 5,
-         "points": false,
-         "renderer": "flot",
-         "repeat": null,
-         "seriesOverrides": [ ],
-         "spaceLength": 10,
-         "span": 6,
-         "stack": false,
-         "steppedLine": false,
-         "targets": [
-            {
-               "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memory_freePhysicalSize_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
-               "format": "time_series",
-               "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
-               "refId": "A"
-            }
-         ],
-         "thresholds": [ ],
-         "timeFrom": null,
-         "timeShift": null,
-         "title": "Free physical memory size",
-         "tooltip": {
-            "shared": true,
-            "sort": 0,
-            "value_type": "individual"
-         },
-         "type": "graph",
-         "xaxis": {
-            "buckets": null,
-            "mode": "time",
-            "name": null,
-            "show": true,
-            "values": [ ]
-         },
-         "yaxes": [
-            {
-               "decimals": 2,
-               "format": "bytes",
-               "label": null,
-               "logBase": 1,
-               "max": null,
-               "min": 0,
-               "show": true
-            },
-            {
-               "decimals": 2,
-               "format": "bytes",
-               "label": null,
-               "logBase": 1,
-               "max": null,
-               "min": 0,
-               "show": true
-            }
-         ]
-      },
-      {
-         "aliasColors": { },
-         "bars": false,
-         "dashLength": 10,
-         "dashes": false,
-         "datasource": "-- Mixed --",
-         "decimals": 2,
-         "description": "Displays the amount of free swap space in bytes.",
-         "fill": 1,
-         "gridPos": {
-            "h": 6,
-            "w": 6,
-            "x": 0,
-            "y": 32
-         },
-         "id": 22,
-         "legend": {
-            "alignAsTable": true,
-            "avg": false,
-            "current": true,
-            "max": false,
-            "min": false,
-            "rightSide": false,
-            "show": true,
-            "sideWidth": null,
-            "total": false,
-            "values": true
-         },
-         "lines": true,
-         "linewidth": 1,
-         "links": [ ],
-         "minSpan": 6,
-         "nullPointMode": "null",
-         "percentage": false,
-         "pointradius": 5,
-         "points": false,
-         "renderer": "flot",
-         "repeat": null,
-         "seriesOverrides": [ ],
-         "spaceLength": 10,
-         "span": 6,
-         "stack": false,
-         "steppedLine": false,
-         "targets": [
-            {
-               "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memory_freeSwapSize_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
-               "format": "time_series",
-               "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
-               "refId": "A"
-            }
-         ],
-         "thresholds": [ ],
-         "timeFrom": null,
-         "timeShift": null,
-         "title": "Free swap size",
          "tooltip": {
             "shared": true,
             "sort": 0,
@@ -1834,10 +1652,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memory_maxNonHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_max_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"nonheap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -1925,10 +1743,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memory_usedNonHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_used_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"nonheap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2016,17 +1834,17 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memoryPool_usage_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_memory_used_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} name={{name}}",
+               "legendFormat": "{{job}}/{{instance}} name={{id}}",
                "refId": "A"
             }
          ],
          "thresholds": [ ],
          "timeFrom": null,
          "timeShift": null,
-         "title": "Current usage of the memory pool denoted by the 'name' tag",
+         "title": "Current usage of the memory pool denoted by the 'id' tag",
          "tooltip": {
             "shared": true,
             "sort": 0,
@@ -2107,17 +1925,17 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "vendor_memoryPool_usage_max_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_memory_max_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} name={{name}}",
+               "legendFormat": "{{job}}/{{instance}} name={{id}}",
                "refId": "A"
             }
          ],
          "thresholds": [ ],
          "timeFrom": null,
          "timeShift": null,
-         "title": "Peak usage of the memory pool denoted by the 'name' tag",
+         "title": "Max size of the memory pool denoted by the 'id' tag",
          "tooltip": {
             "shared": true,
             "sort": 0,
@@ -2235,10 +2053,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_classloader_loadedClasses_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_classes_loaded_classes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2301,10 +2119,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_classloader_loadedClasses_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_classes_loaded_count_classes_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2392,10 +2210,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_classloader_unloadedClasses_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_classes_unloaded_classes_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2501,10 +2319,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_cpu_availableProcessors{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "system_cpu_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2585,10 +2403,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_cpu_processCpuLoad_percent{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "process_cpu_usage{env=\"$env\",job=\"$job\",instance=~\"$instance\"} * 100",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2669,10 +2487,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_cpu_systemLoadAverage{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "system_load_average_1m{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -2735,10 +2553,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_gc_time_total_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance,action) (jvm_gc_pause_seconds_sum{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} name={{name}}",
+               "legendFormat": "{{job}}/{{instance}} name={{action}}",
                "refId": "A"
             }
          ],
@@ -2826,10 +2644,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_gc_total{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance,action) (jvm_gc_pause_seconds_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} name={{name}}",
+               "legendFormat": "{{job}}/{{instance}} name={{action}}",
                "refId": "A"
             }
          ],
@@ -2935,10 +2753,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_jvm_uptime_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "process_uptime_seconds{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3001,10 +2819,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_memory_committedHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_committed_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"heap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3092,10 +2910,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_memory_maxHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_max_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"heap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3183,10 +3001,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_memory_usedHeap_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "sum by (job,instance) (jvm_memory_used_bytes{env=\"$env\",job=\"$job\",instance=~\"$instance\",area=\"heap\"})",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3292,10 +3110,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_thread_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_threads_live_threads{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3376,10 +3194,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_thread_daemon_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_threads_daemon_threads{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3460,10 +3278,10 @@
          "targets": [
             {
                "datasource": "$PROMETHEUS_DS",
-               "expr": "base_thread_max_count{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
+               "expr": "jvm_threads_peak_threads{env=\"$env\",job=\"$job\",instance=~\"$instance\"}",
                "format": "time_series",
                "intervalFactor": 2,
-               "legendFormat": "{{job}}/{{instance}} ",
+               "legendFormat": "{{job}}/{{instance}}",
                "refId": "A"
             }
          ],
@@ -3516,7 +3334,7 @@
             "multi": false,
             "name": "env",
             "options": [ ],
-            "query": "label_values(base_thread_count, env)",
+            "query": "label_values(jvm_threads_live_threads, env)",
             "refresh": 2,
             "regex": "",
             "sort": 0,
@@ -3536,7 +3354,7 @@
             "multi": false,
             "name": "job",
             "options": [ ],
-            "query": "label_values(base_thread_count{env=\"$env\"}, job)",
+            "query": "label_values(jvm_threads_live_threads{env=\"$env\"}, job)",
             "refresh": 2,
             "regex": "",
             "sort": 0,
@@ -3556,7 +3374,7 @@
             "multi": true,
             "name": "instance",
             "options": [ ],
-            "query": "label_values(base_thread_count{env=\"$env\",job=\"$job\"}, instance)",
+            "query": "label_values(jvm_threads_live_threads{env=\"$env\",job=\"$job\"}, instance)",
             "refresh": 2,
             "regex": "",
             "sort": 0,
