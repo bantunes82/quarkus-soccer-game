@@ -19,7 +19,7 @@ class MetricIntegrationTest {
         given()
                 .header(ACCEPT, APPLICATION_JSON)
                 .when()
-                .get("/metrics/application")
+                .get("/q/metrics/application")
                 .then()
                 .contentType(APPLICATION_JSON)
                 .statusCode(OK.getStatusCode())

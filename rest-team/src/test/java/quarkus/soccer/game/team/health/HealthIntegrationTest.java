@@ -17,7 +17,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingLiveness() {
         given()
-                .get("/health/live")
+                .get("/q/health/live")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)
@@ -30,7 +30,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingReadiness() {
         given()
-                .get("/health/ready")
+                .get("/q/health/ready")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)
@@ -42,7 +42,7 @@ class HealthIntegrationTest {
     @Test
     void shouldPingHealth(){
         given()
-                .get("/health")
+                .get("/q/health")
                 .then()
                 .statusCode(OK.getStatusCode())
                 .contentType(APPLICATION_JSON)

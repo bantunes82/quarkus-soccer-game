@@ -111,11 +111,6 @@
             <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <scope>test</scope>
-        </dependency>
         <!--Test Container dependencies -->
     </dependencies>
     <build>
@@ -136,6 +131,7 @@
                 <configuration>
                     <skip>false</skip>
                 </configuration>
+                <extensions>true</extensions>
             </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
