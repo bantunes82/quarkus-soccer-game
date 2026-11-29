@@ -6,9 +6,9 @@ This API allows CRUD operations on a soccer team.
 
 ## Prerequisites
 
-- JDK 11 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
+- JDK 17 and Maven 3.9 (the repository pins them in `.sdkmanrc`; run `sdk env` from the repository root).
 - Docker and docker-compose. The same compose file works on Linux and macOS (Docker Desktop or Colima, Intel or Apple Silicon).
-- Mandrel/GraalVM 22.3 (for Java 11) only if you want to build the native executable without a container (Approach 3).
+- Mandrel/GraalVM 22.3 (for Java 17) only if you want to build the native executable without a container (Approach 3).
 
 The commands below assume you are in the `rest-team` directory, unless a `-pl rest-team` is shown.
 
@@ -16,13 +16,13 @@ The commands below assume you are in the `rest-team` directory, unless a `-pl re
 
 | Approach | Application runs as | Dependencies (Postgres, Keycloak) | Needs |
 |---|---|---|---|
-| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 11, Docker |
-| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 11, Docker |
+| 1 | Quarkus dev mode on the host | `docker-compose` (manual) | JDK 17, Docker |
+| 2 | JVM jar on the host | `docker-compose` (manual) | JDK 17, Docker |
 | 3 | Native executable on the host | `docker-compose` (manual) | Mandrel/GraalVM 22.3 (or Docker), Docker |
-| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 11, Docker |
-| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 11, Docker |
+| 4 | JVM container (`Dockerfile.jvm`) | `docker-compose` profile | JDK 17, Docker |
+| 4.1 | Fast-jar container (`Dockerfile.fast-jar`) | `docker-compose` profile | JDK 17, Docker |
 | 5 | Native container (`Dockerfile.native`) | `docker-compose` profile | Docker (build runs in a container) |
-| 6 | Integration tests (Testcontainers) | started by the tests | JDK 11, Docker |
+| 6 | Integration tests (Testcontainers) | started by the tests | JDK 17, Docker |
 
 ### Starting the dependencies (Approaches 1, 2 and 3)
 
@@ -73,7 +73,7 @@ java -jar target/rest-team-1.0-runner.jar
 ### Approach 3 - Native executable
 
 Start the dependencies as described above. You can create a native executable using (requires Mandrel/GraalVM 22.3
-for Java 11):
+for Java 17):
 
 ```shell script
 mvn package -Pnative

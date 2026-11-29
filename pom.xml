@@ -28,13 +28,13 @@
         <surefire-plugin.version>2.22.2</surefire-plugin.version>
         <quarkus-plugin.version>2.16.12.Final</quarkus-plugin.version>
         <sonar-plugin.version>3.8.0.2131</sonar-plugin.version>
-        <jacoco-plugin.version>0.8.6</jacoco-plugin.version>
+        <jacoco-plugin.version>0.8.16</jacoco-plugin.version>
         <compiler-plugin.version>3.8.1</compiler-plugin.version>
         <quarkus.platform.version>2.16.12.Final</quarkus.platform.version>
         <testcontainers.version>1.21.4</testcontainers.version>
         <jna.version>5.13.0</jna.version>
-        <maven.compiler.target>11</maven.compiler.target>
-        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <quarkus.platform.artifact-id>quarkus-universe-bom</quarkus.platform.artifact-id>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -44,10 +44,10 @@
         <sonar.login>admin</sonar.login>
         <sonar.password>sonar</sonar.password>
         <org.mapstruct.version>[1.4.1.Final]</org.mapstruct.version>
-        <lombok.version>[1.18.16]</lombok.version>
+        <lombok.version>[1.18.48]</lombok.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-        <jacoco.version>[0.8.6]</jacoco.version>
-        <pojo.tester.version>[0.7.6]</pojo.tester.version>
+        <jacoco.version>[0.8.16]</jacoco.version>
+        <openpojo.version>0.9.1</openpojo.version>
         <mokito.version>[3.8.0]</mokito.version>
     </properties>
 
@@ -84,9 +84,9 @@
 
             <!-- Test dependencies -->
             <dependency>
-                <groupId>pl.pojo</groupId>
-                <artifactId>pojo-tester</artifactId>
-                <version>${pojo.tester.version}</version>
+                <groupId>com.openpojo</groupId>
+                <artifactId>openpojo</artifactId>
+                <version>${openpojo.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>

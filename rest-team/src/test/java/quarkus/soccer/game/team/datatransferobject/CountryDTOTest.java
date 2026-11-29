@@ -1,9 +1,8 @@
 package quarkus.soccer.game.team.datatransferobject;
 
 import org.junit.jupiter.api.Test;
-import pl.pojo.tester.api.assertion.Method;
 
-import static pl.pojo.tester.api.assertion.Assertions.assertPojoMethodsFor;
+import static quarkus.soccer.game.team.PojoAssertions.assertGettersWellImplemented;
 
 class CountryDTOTest {
 
@@ -11,9 +10,7 @@ class CountryDTOTest {
     void boilerplate() {
         final Class<?> countryDTO = CountryDTO.class;
 
-        assertPojoMethodsFor(countryDTO)
-                .testing(Method.CONSTRUCTOR, Method.GETTER)
-                .areWellImplemented();
+        assertGettersWellImplemented(countryDTO);
     }
 
 }
