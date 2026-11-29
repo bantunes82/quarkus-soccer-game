@@ -91,7 +91,7 @@ The container build always produces a Linux executable for the architecture of t
 Apple Silicon, x86-64 otherwise), so on macOS it must be executed inside a container, for example:
 
 ```shell script
-docker create --name rest-team-native --network host registry.access.redhat.com/ubi9/ubi-minimal /tmp/app
+docker create --name rest-team-native --network host registry.access.redhat.com/ubi10/ubi-minimal /tmp/app
 docker cp target/rest-team-1.0-runner rest-team-native:/tmp/app
 docker start -a rest-team-native
 ```
